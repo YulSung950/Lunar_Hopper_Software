@@ -39,13 +39,15 @@ Branch: `IMU-Record`; commit `96b385e1877e98cc3aff9d1ed57f1baf20b88567`.
 | `IMU Readings/Flat upside down_180degrees_60 seconds read.csv` | `e1178a411f0a16d82c79f15b43a8b7f5dad25c04` |
 
 Device time establishes 940.97 s and 62.44 s in the two files.
-The root file `Python code for IMU Reading` matches their column names and
+At the pinned source commit, the root file `Python code for IMU Reading` matches their column names and
 declared units. The acquisition sketch is absent from `IMU-Record`, but was
 subsequently found in `main` under a different filename:
 [Arduino Code/IMU_Readings_only.ino](https://github.com/YulSung950/Lunar_Hopper_Software/blob/0dedd97a358424df2ddbb55d0e0d21201ebc0c62/Arduino%20Code/IMU_Readings_only.ino).
 Its internal name is `imu_readings.ino`; it uses BNO055 AMG raw mode, a 10 ms
 schedule, 115200 baud and the exact CSV schema. The main-branch
-`Arduino_to_csv_file.py` logger has the same Git blob as the IMU-Record logger.
+`Arduino_to_csv_file.py` logger has the same Git blob as that original IMU-Record
+logger. In this PR, the old filename now forwards to the live `imu_live.py`
+entry point; this historical source comparison refers to the pinned commit.
 
 The sketch prints `getVector` outputs without further conversion. The
 [upstream Adafruit driver](https://github.com/adafruit/Adafruit_BNO055/blob/master/Adafruit_BNO055.cpp)

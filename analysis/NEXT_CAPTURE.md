@@ -35,6 +35,7 @@ and tuning before evaluating a separate run.
 
 Keep raw acceleration available to landing/impact detection. A filter that
 reduces static variance can also suppress the event that a detector needs.
-Integrate only after the team reviews dynamic data and the selected signal
-path. Hardware control, a full attitude EKF and drift-free position estimation
-are outside this offline change.
+Connect filtered readings to robot control only after the team reviews dynamic
+data and the selected signal path. The live computer-side reader is documented
+in [LIVE_IMU.md](../LIVE_IMU.md). Hardware control, a full attitude EKF and
+drift-free position estimation remain outside this change.

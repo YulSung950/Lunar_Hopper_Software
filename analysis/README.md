@@ -1,5 +1,8 @@
 # Lunar Hopper IMU Kalman analysis
 
+For the connected serial reader with per-sample filtering, see
+[LIVE_IMU.md](../LIVE_IMU.md). This page describes the original offline analysis.
+
 Offline gyro-bias calibration and six-axis Kalman denoising of the two recorded
 IMU datasets, with held-out static evaluation, disturbance response, Allan
 deviation and a gravity-direction check. Start with the figures and results
@@ -47,7 +50,7 @@ different sensor, range, sample rate, temperature regime or mounting experiment.
 | `imu_kalman.py` | Reusable filter, calibration, data audit and Allan functions |
 | `run_analysis.py` | Reproduce analysis and figures on the two source recordings |
 | `filter_csv.py` | Apply saved calibration to another same-schema CSV |
-| `test_*.py` | 15 behavioral, numerical and input-provenance tests |
+| `test_*.py` | Offline, streaming, serial-session and input-provenance tests |
 | `results/report.html` | Human-readable report with seven figures |
 | `results/*_filtered.csv` | Every original row and column, plus calibration/KF outputs and flags |
 | `results/calibration.json` | Frozen R, q, bias and fit-window metadata |
