@@ -1,0 +1,56 @@
+{
+  "model": "six independent random-walk signal Kalman filters",
+  "signal_columns": [
+    "accel_x_mps2",
+    "accel_y_mps2",
+    "accel_z_mps2",
+    "gyro_x_dps",
+    "gyro_y_dps",
+    "gyro_z_dps"
+  ],
+  "gyro_columns": [
+    "gyro_x_dps",
+    "gyro_y_dps",
+    "gyro_z_dps"
+  ],
+  "gyro_bias_dps": [
+    -0.04958262350936871,
+    -0.143944984467378,
+    0.013517186090790726
+  ],
+  "measurement_variance": [
+    0.0001346421090222548,
+    0.00011940800475546847,
+    0.0003431972827443379,
+    0.006630834298147104,
+    0.012055168450237267,
+    0.006231363580134872
+  ],
+  "process_noise_density": [
+    0.00013475434818703574,
+    0.00011950754460090936,
+    0.00034348337582955504,
+    0.006636361835622781,
+    0.012065217773201485,
+    0.006236558114361642
+  ],
+  "nominal_dt_s": 0.009999999999999787,
+  "tau_s": 0.1,
+  "steady_state_gain": 0.0951625819640385,
+  "accelerometer_offset_applied": false,
+  "window": {
+    "start_s": 10.0,
+    "end_s": 110.0,
+    "end_exclusive": true,
+    "candidate_rows": 10000,
+    "retained_rows": 9979,
+    "rejected_rows": 21,
+    "trim_sigma": 6.0,
+    "trim_method": "joint per-axis median +/- trim_sigma * 1.4826*MAD; std fallback if MAD=0"
+  },
+  "parameter_interpretation": {
+    "R": "local sample variance in declared stationary calibration interval",
+    "q": "chosen signal random-walk variance per second; NOT fitted physical IMU noise density",
+    "Q": "q * actual device time step"
+  }
+}

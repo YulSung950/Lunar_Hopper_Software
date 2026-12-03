@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunar Hopper | IMU Kalman analysis</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;color:#233347;background:#f4f6f8;margin:0}main{max-width:1140px;margin:auto;padding:42px 26px}h1{font-size:36px;margin:9px 0 18px}h2{font-size:21px}p,li{line-height:1.65}.tag{color:#28775d;font-weight:700;letter-spacing:1.5px;font-size:12px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,section{background:white;border:1px solid #dfe5ea;border-radius:12px;padding:22px;margin:20px 0}.value{font-size:30px;font-weight:700;color:#176487}img{width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e0e7ec}.scroll{overflow:auto}a{color:#176487}code{background:#edf1f4;padding:2px 5px}@media(max-width:700px){.cards{grid-template-columns:1fr}main{padding:24px 14px}h1{font-size:29px}}
+</style><main><div class="tag">OFFLINE ANALYSIS · REAL CSV RECORDINGS · 2026-12-03</div>
+<h1>IMU noise reduction with a Kalman filter</h1>
+<p>Offline calibration and filtering of two real IMU recordings. Acceleration retains gravity and original disturbances remain available. The results establish reduced static variation; attitude fusion, position accuracy and hardware validation are outside this analysis.</p>
+<div class="cards"><div class="card"><div class="value">940.97 s</div>Upright recording · 94,098 rows</div><div class="card"><div class="value">62.44 s</div>Inverted recording · 6,245 rows</div><div class="card"><div class="value">176.28°</div>Measured separation of mean gravity directions</div></div>
+<section><h2>What was implemented</h2><p>Six independent causal scalar Kalman filters, one for each acceleration and angular-rate channel. The state follows a random walk. Prediction increases covariance by <code>q × dt</code>; measurement update uses the fitted per-axis <code>R</code> and a Joseph covariance update. Every recording initializes independently from its first valid sample. Device timestamps drive the filter; PC arrival times are not used.</p>
+<p>Calibration uses only the upright 10–110 s block. Gyro bias is subtracted; accelerometer means are retained. Parameters then stay frozen. A declared 0.10 s smoothing time constant sets q/R, giving about 0.23 s to reach 90% of a steady step. q is a response-tuning parameter, not an identified physical IMU bias random walk.</p>
+<p>The recurrence is causal given frozen parameters. Early rows replayed with calibration from 10–110 s are offline processing, not an online calibration demonstration; evaluation uses later data. All axes share q/R and initial P/R, hence share the same gain trajectory. Per-axis R sets covariance and innovation scale.</p>
+<p>Gyro bias [x, y, z]: <code>[-0.049583, -0.143945, 0.013517] deg/s</code>. Startup samples before a usable gravity reading are flagged and filtered outputs are blank; original rows are preserved.</p></section>
+<section><h2>Measured static smoothing</h2><p>Evaluation windows: upright 120–280 s (separate from calibration), inverted 30–60 s. These windows were chosen after inspecting raw disturbances, not after optimizing filter scores. Standard deviation reduction measures smoothness, not ground-truth accuracy. Mean shift is filtered minus calibrated raw mean. Units follow the channel names.</p><div class="scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>recording</th>
+      <th>column</th>
+      <th>raw_std</th>
+      <th>filtered_std</th>
+      <th>std_reduction_pct</th>
+      <th>mean_shift</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>standing</td>
+      <td>accel_x_mps2</td>
+      <td>0.011598</td>
+      <td>0.002630</td>
+      <td>77.326399</td>
+      <td>-0.000002</td>
+    </tr>
+    <tr>
+      <td>standing</td>
+      <td>accel_y_mps2</td>
+      <td>0.011129</td>
+      <td>0.002629</td>
+      <td>76.378575</td>
+      <td>0.000002</td>
+    </tr>
+    <tr>
+      <td>standing</td>
+      <td>accel_z_mps2</td>
+      <td>0.019184</td>
+      <td>0.006225</td>
+      <td>67.551208</td>
+      <td>0.000003</td>
+    </tr>
+    <tr>
+      <td>standing</td>
+      <td>gyro_x_dps</td>
+      <td>0.081563</td>
+      <td>0.019608</td>
+      <td>75.959384</td>
+      <td>-0.000003</td>
+    </tr>
+    <tr>
+      <td>standing</td>
+      <td>gyro_y_dps</td>
+      <td>0.109581</td>
+      <td>0.028011</td>
+      <td>74.438507</td>
+      <td>0.000006</td>
+    </tr>
+    <tr>
+      <td>standing</td>
+      <td>gyro_z_dps</td>
+      <td>0.079379</td>
+      <td>0.018414</td>
+      <td>76.803067</td>
+      <td>-0.000009</td>
+    </tr>
+    <tr>
+      <td>upside_down</td>
+      <td>accel_x_mps2</td>
+      <td>0.011733</td>
+      <td>0.002982</td>
+      <td>74.581343</td>
+      <td>0.000014</td>
+    </tr>
+    <tr>
+      <td>upside_down</td>
+      <td>accel_y_mps2</td>
+      <td>0.013520</td>
+      <td>0.006398</td>
+      <td>52.680155</td>
+      <td>0.000063</td>
+    </tr>
+    <tr>
+      <td>upside_down</td>
+      <td>accel_z_mps2</td>
+      <td>0.018670</td>
+      <td>0.003711</td>
+      <td>80.124499</td>
+      <td>-0.000019</td>
+    </tr>
+    <tr>
+      <td>upside_down</td>
+      <td>gyro_x_dps</td>
+      <td>0.082448</td>
+      <td>0.021726</td>
+      <td>73.648334</td>
+      <td>0.000068</td>
+    </tr>
+    <tr>
+      <td>upside_down</td>
+      <td>gyro_y_dps</td>
+      <td>0.112498</td>
+      <td>0.030399</td>
+      <td>72.977981</td>
+      <td>0.000146</td>
+    </tr>
+    <tr>
+      <td>upside_down</td>
+      <td>gyro_z_dps</td>
+      <td>0.080614</td>
+      <td>0.018940</td>
+      <td>76.504949</td>
+      <td>-0.000092</td>
+    </tr>
+  </tbody>
+</table></div></section>
+<section><h2>Upright static holdout</h2><img src="standing_noise.png" alt="Upright static holdout"></section>
+<section><h2>Inverted static holdout</h2><img src="upside_down_noise.png" alt="Inverted static holdout"></section>
+<section><h2>Disturbance response and signal loss</h2><img src="disturbance_response.png" alt="Disturbance response and signal loss"></section>
+<section><h2>Gravity direction check</h2><img src="gravity_pose_check.png" alt="Gravity direction check"></section>
+<section><h2>Noise timescale diagnostic</h2><img src="allan_deviation.png" alt="Noise timescale diagnostic"></section>
+<section><h2>Full upright recording</h2><img src="standing_overview.png" alt="Full upright recording"></section>
+<section><h2>Full inverted recording</h2><img src="upside_down_overview.png" alt="Full inverted recording"></section>
+<section><h2>Interpretation and limits</h2><ul>
+<li>The strongest upright disturbance is around 410.5 s; the inverted file also contains a disturbance near 21.6 s. Other smaller events remain in the CSV and overview. Filtering attenuates real impacts, so raw readings must remain available for landing/impact detection.</li>
+<li>Mean acceleration magnitude differs between the two poses (roughly 9.43 versus 9.90 m/s²). Filtering cannot remove accelerometer bias or scale error. A six-face calibration and known mounting geometry are needed before claiming full accelerometer calibration.</li>
+<li>The two gravity directions are separated by 176.279°, not forced to 180°. Static gravity cannot measure yaw or reconstruct the motion between separately recorded poses.</li>
+<li>Allan deviation uses one continuous 10–280 s interval. It is an exploratory timescale plot; this short record does not establish a multi-component noise model. CNN/GA training or a Gauss-Markov augmented-state filter was not performed.</li>
+<li>The matching acquisition source was found in <a href="https://github.com/YulSung950/Lunar_Hopper_Software/blob/0dedd97a358424df2ddbb55d0e0d21201ebc0c62/Arduino%20Code/IMU_Readings_only.ino">main/Arduino Code/IMU_Readings_only.ino</a> (internal name imu_readings.ino): AMG raw mode, 100 Hz, matching fields. It prints Adafruit getVector outputs directly, consistent with m/s² and deg/s. The exact firmware/library version flashed during the recordings remains unrecorded.</li>
+<li>This is offline signal denoising. It does not estimate drift-free position, replace an attitude EKF, or validate physical robot control.</li></ul></section>
+<section><h2>Sources and reproducibility</h2><p>Data source: <a href="https://github.com/YulSung950/Lunar_Hopper_Software/tree/96b385e1877e98cc3aff9d1ed57f1baf20b88567/IMU%20Readings">IMU-Record, pinned source commit</a>. Source CSV hashes, calibration, windows, audit and software versions are in <a href="summary.json">summary.json</a>. See <a href="metrics.csv">metrics.csv</a> and the filtered CSVs for numerical outputs.</p>
+<p>Method references: <a href="https://www.douyin.com/video/7708718673376201994">Allan deviation and noise-model identifiability</a> and <a href="https://www.douyin.com/video/7706692043498413690">Kalman prediction and correction</a>, reviewed through archived notes. Their simulation performance numbers are not results for this sensor. See SOURCES.md for the adaptations.</p>
+<p>Primary checks: <a href="https://github.com/ethz-asl/kalibr/wiki/IMU-Noise-Model">ETH Kalibr noise model</a>; <a href="https://www.analog.com/en/resources/app-notes/2020/07/22/16/49/an-1057.html">Analog Devices AN-1057, gravity and tilt</a>.</p>
+<p>Reproduce from repository root: <code>python analysis/run_analysis.py</code>. Tests: <code>python -m unittest discover -s analysis -p test_*.py -v</code>.</p></section></main></html>
