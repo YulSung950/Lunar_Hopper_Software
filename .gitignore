@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.venv/
+analysis/results/*_filtered.csv
+output/
